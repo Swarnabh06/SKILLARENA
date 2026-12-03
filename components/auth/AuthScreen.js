@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { authClient } from "@/lib/auth/client";
+import { goTo } from "@/lib/auth/navigate";
 import { safeNext } from "@/lib/auth/routes";
 import { cn } from "@/lib/utils/cn";
 import GoogleIcon from "./GoogleIcon";
@@ -61,6 +62,9 @@ export default function AuthScreen({ initialMode, googleEnabled, demoMode }) {
   const [busy, setBusy] = useState(null); // "email" | "google" | null
 
   const next = safeNext(params.get("next"));
+  // A ?next= that came from elsewhere (e.g. single sign-on into StudyArena) is carried through the setup step.
+  const carriedNext = params.get("next") && params.get("next") === next ? next : null;
+  const onboardingUrl = `/onboarding?role=${role}${carriedNext ? `&next=${encodeURIComponent(carriedNext)}` : ""}`;
   const signUp = mode === "up";
   const recruiter = role === "recruiter";
   const [headline, subline] = COPY[mode][role];
@@ -68,7 +72,8 @@ export default function AuthScreen({ initialMode, googleEnabled, demoMode }) {
   const switchMode = (value) => {
     setMode(value);
     setError("");
-    window.history.replaceState(null, "", value === "up" ? "/register" : "/login");
+    const keep = carriedNext ? `?next=${encodeURIComponent(carriedNext)}` : "";
+    window.history.replaceState(null, "", `${value === "up" ? "/register" : "/login"}${keep}`);
   };
 
   const update = (key) => (e) => {
@@ -82,7 +87,7 @@ export default function AuthScreen({ initialMode, googleEnabled, demoMode }) {
     const { error: err } = await authClient.signIn.social({
       provider: "google",
       callbackURL: next,
-      newUserCallbackURL: `/onboarding?role=${role}`,
+      newUserCallbackURL: onboardingUrl,
       errorCallbackURL: "/login?error=google",
     });
     if (err) {
@@ -111,8 +116,7 @@ export default function AuthScreen({ initialMode, googleEnabled, demoMode }) {
       if (err.status === 429) return setError("Too many attempts. Wait a minute and try again.");
       return setError(err.message || "Something went wrong. Try again.");
     }
-    router.push(signUp ? `/onboarding?role=${role}` : next);
-    router.refresh();
+    goTo(router, signUp ? onboardingUrl : next);
   }
 
   return (

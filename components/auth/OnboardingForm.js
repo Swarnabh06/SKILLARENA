@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { Building2, GraduationCap, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { goTo } from "@/lib/auth/navigate";
+import { safeNext } from "@/lib/auth/routes";
 import { cn } from "@/lib/utils/cn";
 
 const ROLES = [
@@ -51,11 +53,11 @@ export default function OnboardingForm({ name, email, image }) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
-      if (res.status === 409) return router.replace("/continue");
+      if (res.status === 409) return goTo(router, safeNext(params.get("next"), "/continue"));
       return setError(data.error || "Couldn't save. Try again.");
     }
-    router.replace(data.redirectTo);
-    router.refresh();
+    // Back to where sign-in started (e.g. single sign-on into StudyArena), else the role's home.
+    goTo(router, safeNext(params.get("next"), data.redirectTo));
   }
 
   return (

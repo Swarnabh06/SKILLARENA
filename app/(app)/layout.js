@@ -1,10 +1,11 @@
-import { Swords } from "lucide-react";
+import { BookOpen, Swords } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import AppDock from "@/components/app/AppDock";
 import NotificationBell from "@/components/app/NotificationBell";
 import UserMenu from "@/components/app/UserMenu";
 import { getCurrentUser } from "@/lib/auth/session";
+import { normaliseOrigin } from "@/lib/ecosystem/clients";
 import { dockItemsFor } from "@/lib/navigation";
 import { unreadCount } from "@/services/notifications";
 
@@ -19,10 +20,20 @@ async function TopBarUser() {
     );
   }
   const unread = await unreadCount(current.user.id);
+  // StudyArena CSE edition (academic companion): "Continue with SkillArena" there links the two accounts.
+  const studyUrl = ["student", "admin"].includes(current.user.role) ? normaliseOrigin(process.env.STUDYARENA_URL) : null;
   return (
     <div className="flex items-center gap-2">
+      {studyUrl && (
+        <a
+          href={`${studyUrl}/cse`}
+          className="hidden items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-info-400 hover:text-ink sm:inline-flex"
+        >
+          <BookOpen size={15} className="text-info-400" aria-hidden="true" /> StudyArena
+        </a>
+      )}
       <NotificationBell initialUnread={unread} />
-      <UserMenu user={current.user} hasAvatar={Boolean(current.profile?.avatarFileId)} />
+      <UserMenu user={current.user} hasAvatar={Boolean(current.profile?.avatarFileId)} studyArenaUrl={studyUrl} />
     </div>
   );
 }

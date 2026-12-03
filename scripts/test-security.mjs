@@ -31,6 +31,8 @@ const good = {
   JUDGE0_API_HOST: "judge0-ce.p.rapidapi.com",
   GOOGLE_CLIENT_ID: "id",
   GOOGLE_CLIENT_SECRET: "secret",
+  STUDYARENA_URL: "https://studyarena.example.com",
+  ECOSYSTEM_API_SECRET: "e".repeat(40),
 };
 
 test("checkEnv: demo mode needs nothing", () => {
