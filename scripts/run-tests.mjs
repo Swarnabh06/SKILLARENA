@@ -13,6 +13,7 @@ const SUITES = [
   ["Assessment scoring and question bank", "scripts/test-assessments.mjs"],
   ["External API mappers", "scripts/test-external.mjs"],
   ["Config, headers and origin checks", "scripts/test-security.mjs"],
+  ["StudyArena single sign-on and signed API", "scripts/test-ecosystem.mjs"],
   ["Problem catalogue (reference solutions)", "scripts/verify-problems.mjs"],
 ];
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Briefcase, ChevronDown, Eye, LayoutDashboard, LogOut, Settings, ShieldCheck, User } from "lucide-react";
+import { BookOpen, Briefcase, ChevronDown, Eye, LayoutDashboard, LogOut, Settings, ShieldCheck, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import Avatar from "./Avatar";
 const ROLE_LABEL = { student: "Student", recruiter: "Recruiter", admin: "Admin" };
 
 /** Avatar button in the top bar with a small menu: profile, settings, sign out. */
-export default function UserMenu({ user, hasAvatar }) {
+export default function UserMenu({ user, hasAvatar, studyArenaUrl }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -74,6 +74,11 @@ export default function UserMenu({ user, hasAvatar }) {
             )}
             {user.role === "admin" && (
               <MenuLink href="/admin" icon={ShieldCheck} onClick={() => setOpen(false)}>Admin console</MenuLink>
+            )}
+            {studyArenaUrl && (
+              <a href={`${studyArenaUrl}/cse`} role="menuitem" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-[background-color,padding] duration-200 hover:bg-page hover:pl-4">
+                <BookOpen size={15} className="text-muted" aria-hidden="true" /> StudyArena
+              </a>
             )}
             <MenuLink href="/profile" icon={User} onClick={() => setOpen(false)}>Edit profile</MenuLink>
             <MenuLink href={`/u/${user.id}`} icon={Eye} onClick={() => setOpen(false)}>Public profile</MenuLink>
